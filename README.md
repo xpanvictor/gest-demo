@@ -58,6 +58,12 @@ python -m gesture_cursor.main
 ### Cursor Smoothing
 The system implements **One Euro Filter** for smooth cursor movement that reduces jitter while maintaining responsiveness. See [Cursor Smoothing Documentation](docs/cursor_smoothing.md) for detailed implementation and tuning guidelines.
 
+### Coordinate Mapping
+**Camera-to-screen coordinate transformation** ensures natural cursor movement:
+- Raising your hand moves the cursor up
+- Left/right hand movements map naturally to screen positions
+- Configurable flipping options for different camera orientations
+
 ### Gesture Recognition
 - **MediaPipe Hands**: Real-time hand landmark detection
 - **Supported Gestures**: Point, open hand, fist

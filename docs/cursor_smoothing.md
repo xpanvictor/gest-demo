@@ -4,6 +4,31 @@
 
 The gesture cursor system implements cursor smoothing using the **One Euro Filter** to reduce jitter and provide smooth cursor movement while maintaining responsiveness to intentional gestures.
 
+## Coordinate Mapping
+
+### Camera-to-Screen Coordinate Transformation
+
+The system includes proper coordinate mapping to ensure natural cursor movement when using a camera facing the user:
+
+#### Coordinate Systems
+- **Camera Coordinates**: MediaPipe provides normalized coordinates (0.0-1.0)
+  - X: 0.0 = left edge, 1.0 = right edge
+  - Y: 0.0 = top edge, 1.0 = bottom edge
+- **Screen Coordinates**: Mapped to display coordinates
+  - Configurable flipping for natural hand-to-cursor mapping
+
+#### Default Mapping Configuration
+```python
+# For camera facing user (default settings)
+flip_x = False  # Natural left-right mapping
+flip_y = True   # Raising hand moves cursor up
+```
+
+#### Mapping Examples
+- Camera position (0.2, 0.3) with default mapping → Screen position (0.2, 0.7)
+- Left hand extends left → Cursor moves left
+- Hand raised higher → Cursor moves up
+
 ## One Euro Filter Algorithm
 
 The One Euro Filter is a low-pass filter specifically designed for interactive systems that need to:

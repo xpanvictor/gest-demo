@@ -7,6 +7,7 @@ from gesture_cursor.camera.camera_manager import CameraManager
 from gesture_cursor.cursor_control.cursor_controller import CursorController
 from gesture_cursor.device.device_manager import DeviceManager
 from gesture_cursor.gesture_recognition.gesture_detector import GestureDetector
+from gesture_cursor.screen.screen_manager import ScreenManager
 
 logging.basicConfig(level=logging.DEBUG, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -16,9 +17,24 @@ def main() -> None:
     """Run the gesture cursor demo."""
     logger.info("Starting gesture cursor system...")
 
+    # Initialize screen manager first
+    screen_manager = ScreenManager()
+    screen_manager.initialize()
+
+    # Validate screen mapping
+    if not screen_manager.validate_mapping():
+        logger.error("Screen mapping validation failed")
+        return
+
     device_manager = DeviceManager()
     camera_manager = CameraManager()
     gesture_detector = GestureDetector()
+
+    # Configure coordinate mapping for camera facing user
+    # flip_y=True: raising hand moves cursor up (natural)
+    # flip_x=True: camera left = screen right (compensates for typical webcam mirroring)
+    gesture_detector.configure_coordinate_mapping(flip_x=True, flip_y=True)
+
     cursor_controller = CursorController()
 
     logger.info("Initializing components...")

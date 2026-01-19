@@ -49,3 +49,52 @@ def test_cursor_smoother_independence() -> None:
 
     assert x2 != x1  # X should change
     assert y2 == y1  # Y should remain the same
+
+
+def test_coordinate_mapping() -> None:
+    """Test coordinate mapping for camera-to-screen transformation."""
+    from gesture_cursor.gesture_recognition.gesture_detector import GestureDetector
+
+    detector = GestureDetector()
+
+    # Test default mapping (flip_y=True, flip_x=True)
+    x_mapped, y_mapped = detector._map_coordinates(0.2, 0.3)
+    assert x_mapped == 0.8  # X flipped (1.0 - 0.2)
+    assert y_mapped == 0.7  # Y flipped (1.0 - 0.3)
+
+    # Test with flip_x=False, flip_y=False
+    detector.configure_coordinate_mapping(flip_x=False, flip_y=False)
+    x_mapped, y_mapped = detector._map_coordinates(0.2, 0.3)
+    assert x_mapped == 0.2  # X not flipped
+    assert y_mapped == 0.3  # Y not flipped
+
+
+def test_screen_manager() -> None:
+    """Test screen manager initialization and coordinate mapping."""
+    from gesture_cursor.screen.screen_manager import ScreenManager
+
+    screen_manager = ScreenManager()
+    screen_manager.initialize()
+
+    # Test initialization
+    assert screen_manager.initialized
+    width, height = screen_manager.get_screen_size()
+    assert width > 0
+    assert height > 0
+
+    # Test coordinate mapping
+    x, y = screen_manager.map_to_screen_coordinates(0.5, 0.5)
+    assert 0 <= x < width
+    assert 0 <= y < height
+
+    # Test corner mappings
+    x, y = screen_manager.map_to_screen_coordinates(0.0, 0.0)
+    assert x == 0
+    assert y == 0
+
+    x, y = screen_manager.map_to_screen_coordinates(1.0, 1.0)
+    assert x == width - 1  # Should be width - 1 for valid coordinate bounds
+    assert y == height - 1
+
+    # Test validation
+    assert screen_manager.validate_mapping()
